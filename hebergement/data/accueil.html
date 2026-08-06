@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion de l'Élevage - Accueil</title>
+    
+    <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+    <!-- Inclusion de Chart.js pour le graphique interactif -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js" defer></script>
+
+       
+</head>
+<body>
+
+    <!-- BARRE LATÉRALE / SIDEBAR -->
+    <nav class="w3-sidebar w3-bar-block w3-white w3-card-bottom style-sidebar" style="width:250px; border-right: 1px solid #e2e8f0;">
+        <div class="w3-bar-item w3-padding-16 w3-blue-gray" style="background-color: #0f172a !important;">
+            <h3 class="w3-medium w3-bold w3-margin-none" style="letter-spacing: 1px; text-transform: uppercase; color: #f8fafc;">
+                <i class="fa-solid fa-chart-line w3-margin-right"></i> Suivi Élevage
+            </h3>
+        </div>
+        <a href="#accueil" class="w3-bar-item w3-button w3-padding-16 w3-hover-light-grey">
+            <i class="fa-solid fa-house w3-margin-right"></i> Accueil
+        </a>
+        <a href="#ajouter-bande" class="w3-bar-item w3-button w3-padding-16 w3-hover-light-grey">
+            <i class="fa-solid fa-plus-circle w3-margin-right"></i> Ajouter une bande
+        </a>
+        <a href="#liste-bande" class="w3-bar-item w3-button w3-padding-16 w3-hover-light-grey">
+            <i class="fa-solid fa-list w3-margin-right"></i> Liste des bandes
+        </a>
+        <a href="#statistiques" class="w3-bar-item w3-button w3-padding-16 w3-hover-light-grey">
+            <i class="fa-solid fa-chart-pie w3-margin-right"></i> Statistique générale
+        </a>
+    </nav>
+
+    <!-- CONTENU PRINCIPAL -->
+    <div class="main-content">
+
+        <!-- SECTION EN-TÊTE -->
+        <header id="accueil" class="w3-margin-bottom">
+            <div class="w3-row-padding" style="margin: 0 -8px;">
+                <h1 class="w3-xlarge w3-bold" style="color: #0f172a;">Tableau de bord</h1>
+                <p class="w3-text-gray">Bienvenue sur votre espace de gestion des bandes d'élevage.</p>
+                <hr style="border-top: 1px solid #cbd5e1;">
+            </div>
+        </header>
+
+        <!-- SECTION EN-TÊTE -->
+<header id="accueil" class="w3-margin-bottom">
+    <div class="w3-row-padding" style="margin: 0 -8px;">
+        <div class="w3-flex" style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1 class="w3-xlarge w3-bold" style="color: #0f172a;">Tableau de bord</h1>
+                <p class="w3-text-gray">Bienvenue sur votre espace de gestion des bandes d'élevage.</p>
+            </div>
+            <!-- BOUTONS DE CONNEXION RESEAU -->
+            <div style="display: flex; gap: 10px;">
+                <button onclick="ouvrirModalWifi()" class="w3-button w3-blue w3-round">
+                    <i class="fa-solid fa-wifi w3-margin-right"></i>Wi-Fi
+                </button>
+                <button onclick="activerPointAcces()" class="w3-button w3-green w3-round">
+                    <i class="fa-solid fa-network-wired w3-margin-right"></i>Point d'accès
+                </button>
+                <!-- BOUTON OTA AJOUTÉ -->
+                <button onclick="ouvrirModalOta()" class="w3-button w3-orange w3-text-white w3-round">
+                    <i class="fa-solid fa-upload w3-margin-right"></i>Mise à jour (OTA)
+                </button>
+            </div>
+        </div>
+        <hr style="border-top: 1px solid #cbd5e1;">
+    </div>
+</header>
+
+<!-- MODALE DE MISE À JOUR OTA -->
+<div id="modalOta" class="w3-modal">
+    <div class="w3-modal-content w3-card-4 w3-animate-top w3-round" style="max-width:500px;">
+        <header class="w3-container w3-orange w3-text-white w3-display-container" style="border-top-left-radius:8px; border-top-right-radius:8px;">
+            <span onclick="fermerModalOta()" class="w3-button w3-display-topright w3-large">&times;</span>
+            <h4><i class="fa-solid fa-upload w3-margin-right"></i>Mise à jour du microprogramme</h4>
+        </header>
+        <form id="formOta" onsubmit="envoyerFichierOTA(event)" class="w3-container w3-padding-16">
+            <div class="w3-section">
+                <label class="w3-text-dark-gray w3-bold">Sélectionner le fichier .bin</label>
+                <input id="otaFile" class="w3-input w3-border w3-round" type="file" accept=".bin" required>
+            </div>
+            <div id="otaStatus" class="w3-margin-bottom w3-small" style="display:none;"></div>
+            <button type="submit" id="btnSubmitOta" class="w3-button w3-orange w3-text-white w3-block w3-round">Lancer la mise à jour</button>
+        </form>
+    </div>
+</div>
+
+<!-- MODALE DE CONFIGURATION WI-FI -->
+<div id="modalWifi" class="w3-modal">
+    <div class="w3-modal-content w3-card-4 w3-animate-top w3-round" style="max-width:500px;">
+        <header class="w3-container w3-blue w3-display-container" style="border-top-left-radius:8px; border-top-right-radius:8px;">
+            <span onclick="fermerModalWifi()" class="w3-button w3-display-topright w3-large">&times;</span>
+            <h4><i class="fa-solid fa-wifi w3-margin-right"></i>Connexion Wi-Fi</h4>
+        </header>
+        <form onsubmit="connexionWifi(event)" class="w3-container w3-padding-16">
+            <div class="w3-section">
+                <label class="w3-text-dark-gray w3-bold">Nom du réseau (SSID)</label>
+                <input id="wifiSsid" class="w3-input w3-border w3-round" type="text" placeholder="Ex: MonReseauWifi" required>
+            </div>
+            <div class="w3-section">
+                <label class="w3-text-dark-gray w3-bold">Mot de passe</label>
+                <input id="wifiPassword" class="w3-input w3-border w3-round" type="password" placeholder="Mot de passe du Wi-Fi" required>
+            </div>
+            <div id="wifiStatus" class="w3-margin-bottom w3-small" style="display:none;"></div>
+            <button type="submit" id="btnConnectWifi" class="w3-button w3-blue w3-block w3-round">Se connecter</button>
+        </form>
+    </div>
+</div>
+
+        <!-- SECTION FORMULAIRE (AJOUTER UNE BANDE) -->
+        <section id="ajouter-bande" class="w3-margin-top">
+            <div class="w3-margin-bottom">
+                <h2 class="w3-large w3-bold" style="color: #1e293b;">
+                    Enregistrer une nouvelle bande 
+                    <span id="bandNumberDisplay" class="w3-tag w3-round w3-light-blue w3-small" style="vertical-align: middle;">N° --</span>
+                </h2>
+                <p class="w3-text-gray w3-small">Saisissez les informations requises lors de l'arrivée des nouveaux sujets (poussins).</p>
+            </div>
+
+            <div class="custom-card w3-card-1 w3-padding-24" style="max-width: 600px;">
+                <form onsubmit="event.preventDefault();">
+                    <div class="w3-section">
+                        <label class="w3-text-dark-gray w3-small w3-bold">Nom de l'entreprise / Éleveur</label>
+                        <input id="companyInput" class="w3-input w3-border w3-round" type="text" placeholder="Ex: Ferme Avicole du Sud">
+                    </div>
+
+                    <div class="w3-row-padding" style="margin:0 -16px;">
+                        <div class="w3-half w3-section">
+                            <label class="w3-text-dark-gray w3-small w3-bold">Numéro de la bande</label>
+                            <input id="bandInput" class="w3-input w3-border w3-round" type="text" placeholder="Ex: B-2023-01">
+                        </div>
+                        <div class="w3-half w3-section">
+                            <label class="w3-text-dark-gray w3-small w3-bold">Date d'arrivée</label>
+                            <input id="dateInput" class="w3-input w3-border w3-round" type="date">
+                        </div>
+                    </div>
+
+                    <div class="w3-row-padding" style="margin:0 -16px;">
+                        <div class="w3-half w3-section">
+                            <label class="w3-text-dark-gray w3-small w3-bold">Nombre de sujets</label>
+                            <input id="countInput" class="w3-input w3-border w3-round" type="number" placeholder="Ex: 500">
+                        </div>
+                        <div class="w3-half w3-section">
+                            <label class="w3-text-dark-gray w3-small w3-bold">Poids moyen à l'arrivée (g)</label>
+                            <input id="weightInput" class="w3-input w3-border w3-round" type="text" placeholder="Ex: 42g">
+                        </div>
+                    </div>
+
+                    <div class="w3-section w3-margin-top w3-flex" style="display: flex; gap: 10px; align-items: center;">
+                        <button id="saveBtn" type="button" class="w3-button btn-primary w3-block" onclick="saveBand()">
+                            Enregistrer la Bande
+                        </button>
+                        <button type="reset" class="w3-button w3-light-grey w3-round" style="width: 30%;">
+                            Annuler
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- SECTION TABLEAU (LISTE DE BANDE) -->
+        <section id="liste-bande" class="w3-margin-top" style="padding-top: 40px;">
+                        
+
+                       
+            <div class="w3-margin-bottom">
+                <h2 class="w3-large w3-bold" style="color: #1e293b;">Liste des bandes enregistrées</h2>
+            </div>
+
+            <div class="custom-card w3-card-1 w3-responsive" style="border-radius: 8px; overflow: hidden;">
+                <table class="w3-table-all w3-hoverable" id="tableau" style="border: none;">
+                    <thead>
+                        <tr class="table-header">
+                            <th>Nom de l'entreprise</th>
+                            <th>N° de Bande</th>
+                            <th>Date d'arrivée</th>
+                            <th>Nombre de sujets</th>
+                            <th>Poids moyen</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECTION STATISTIQUES -->
+        <section id="statistiques" class="w3-margin-top" style="padding-top: 40px;">
+            <div class="w3-margin-bottom">
+                <h2 class="w3-large w3-bold" style="color: #1e293b;">Statistiques Générales</h2>
+            </div>
+            
+            <div id="poids-alert" class="w3-hide" style="margin-bottom: 15px;"></div>
+
+            <div class="w3-row-padding" style="margin: 0 -8px;">
+                <div class="w3-quarter w3-margin-bottom">
+                    <div class="custom-card w3-padding w3-container">
+                        <span class="w3-text-gray w3-small"><i class="fa-solid fa-temperature-high w3-margin-right"></i>Température</span>
+                        <h3 id="temp-val" class="w3-bold w3-margin-none" style="color: #e11d48;">-- °C</h3>
+                    </div>
+                </div>
+
+                <div class="w3-quarter w3-margin-bottom">
+                    <div class="custom-card w3-padding w3-container">
+                        <span class="w3-text-gray w3-small"><i class="fa-solid fa-droplet w3-margin-right"></i>Humidité</span>
+                        <h3 id="hum-val" class="w3-bold w3-margin-none" style="color: #0284c7;">-- %</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="w3-row-padding" style="margin: 0 -8px;">
+                <div class="w3-third w3-margin-bottom">
+                    <div class="custom-card w3-padding w3-container">
+                        <span class="w3-text-gray w3-small">Total des bandes</span>
+                        <h3 id="bande" class="w3-bold w3-margin-none" style="color: #0284c7;">--</h3>
+                    </div>
+                </div>
+                <div class="w3-third w3-margin-bottom">
+                    <div class="custom-card w3-padding w3-container">
+                        <span class="w3-text-gray w3-small">Total Sujets</span>
+                        <h3 id="sujet" class="w3-bold w3-margin-none" style="color: #16a34a;">--</h3>
+                    </div>
+                </div>
+                <div class="w3-third w3-margin-bottom">
+                    <div class="custom-card w3-padding w3-container">
+                        <span class="w3-text-gray w3-small">Poids moyen</span>
+                        <h3 id="moyen" class="w3-bold w3-margin-none" style="color: #a3161d;">--g</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION GRAPHIQUE CHART.JS AJOUTÉE DANS LES STATISTIQUES -->
+            <div class="custom-card w3-card-1 w3-padding w3-margin-top" style="background-color: #ffffff; border-radius: 8px;">
+                <h3 class="w3-medium w3-bold" style="color: #0f172a;">
+                    <i class="fa fa-chart-line w3-margin-right"></i> Comparatif de Croissance : Réel vs Théorique
+                </h3>
+                <p class="w3-text-gray w3-small">Suivi du poids moyen du lot comparé au standard de croissance.</p>
+                
+                <div style="position: relative; height: 350px; width: 100%;">
+                    <canvas id="croissanceChart"></canvas>
+                </div>
+
+                <!-- LÉGENDE DE LECTURE -->
+                <div class="w3-row-padding w3-margin-top w3-light-grey w3-padding w3-round" style="font-size: 0.85rem;">
+                    <div class="w3-third">
+                        <span class="w3-tag w3-red w3-round"><i class="fa-solid fa-arrow-trend-up"></i> > 50g</span> 
+                        <strong>Poids > 50g :</strong> La courbe grimpe fortement.
+                    </div>
+                    <div class="w3-third">
+                        <span class="w3-tag w3-blue w3-round"><i class="fa-solid fa-arrow-right"></i> = 50g</span> 
+                        <strong>Poids = 50g :</strong> La courbe évolue en croissance constante.
+                    </div>
+                    <div class="w3-third">
+                        <span class="w3-tag w3-orange w3-round"><i class="fa-solid fa-arrow-trend-down"></i> < 50g</span> 
+                        <strong>Poids < 50g :</strong> La courbe chute (sous le standard).
+                    </div>
+                </div>
+            </div>
+                            <!-- À insérer dans la grille w3-row-padding de la section #statistiques -->
+                <div class="w3-row-padding" style="margin: 0 -8px;">
+                    <!-- Déjà présent: Total des bandes, Total Sujets, Poids moyen ... -->
+                    
+                    <!-- NOUVELLE CARTE : Indice de Croissance -->
+                    <div class="w3-quarter w3-margin-bottom">
+                        <div class="custom-card w3-padding w3-container">
+                            <span class="w3-text-gray w3-small"><i class="fa-solid fa-scale-balanced w3-margin-right"></i>Écart de croissance</span>
+                                                <h3 id="ecart-val" class="w3-bold w3-margin-none" style="color: #0284c7;">-- %</h3>
+                            <span id="ecart-status" class="w3-tiny w3-text-gray">Analyse en cours...</span>
+                        </div>
+                    </div>
+                </div>
+
+        </section>
+
+        <!-- CARTE D'ANALYSE DE LA BANDE AVEC DIAGRAMME CIRCULAIRE -->
+<div class="custom-card w3-card-1 w3-padding w3-margin-top" style="background-color: #ffffff; border-radius: 8px;">
+    <h3 class="w3-medium w3-bold" style="color: #0f172a;">
+        <i class="fa-solid fa-chart-pie w3-margin-right"></i> Répartition et Effectifs de la Bande
+    </h3>
+    <p class="w3-text-gray w3-small">Entrez les données du lot pour mettre à jour la répartition visuelle en temps réel.</p>
+
+    <!-- FORMULAIRE DE SAISIE RAPIDE DES DONNÉES -->
+    <div class="w3-row-padding w3-margin-bottom" style="margin: 0 -8px;">
+        <div class="w3-third w3-section">
+            <label class="w3-text-dark-gray w3-small w3-bold">Sujets de départ</label>
+            <input id="inputDepart" class="w3-input w3-border w3-round" type="number" placeholder="Ex: 500" value="">
+        </div>
+        <div class="w3-third w3-section">
+            <label class="w3-text-dark-gray w3-small w3-bold">Nombre de morts</label>
+            <input id="inputMorts" class="w3-input w3-border w3-round" type="number" placeholder="Ex: 20" value="">
+        </div>
+        <div class="w3-third w3-section">
+            <label class="w3-text-dark-gray w3-small w3-bold">Poids moyen (g)</label>
+            <input id="inputPoids" class="w3-input w3-border w3-round" type="number" step="0.1" placeholder="Ex: 50" value="">
+        </div>
+    </div>
+    
+    <button type="button" class="w3-button w3-blue w3-round w3-small w3-bold w3-margin-bottom" onclick="mettreAJourDiagrammePie()">
+        <i class="fa-solid fa-rotate w3-margin-right"></i> Mettre à jour le graphique
+    </button>
+
+    <!-- CONTAINER DU DIAGRAMME CIRCULAIRE -->
+    <div style="position: relative; height: 300px; width: 100%;">
+        <canvas id="repartitionPieChart"></canvas>
+    </div>
+
+    <!-- CARTE : ANALYSE ÉCONOMIQUE & INDICE DE CONSOMMATION (IC) -->
+<div class="custom-card w3-card-1 w3-padding w3-margin-top" style="background-color: #ffffff; border-radius: 8px;">
+    <h3 class="w3-medium w3-bold" style="color: #0f172a;">
+        <i class="fa-solid fa-calculator w3-margin-right"></i> Analyse Économique & Indice de Consommation (IC)
+    </h3>
+    <p class="w3-text-gray w3-small">Calculez l'efficacité alimentaire et le coût de revient unitaire face au marché.</p>
+
+    <!-- SAISIE DES DONNÉES ÉCONOMIQUES ET ALIMENTAIRES -->
+    <div class="w3-row-padding" style="margin: 0 -8px;">
+        <div class="w3-quarter w3-section">
+            <label class="w3-text-dark-gray w3-small w3-bold">Prix d'un poussin (FCFA)</label>
+            <input id="costPoussin" class="w3-input w3-border w3-round" type="number" placeholder="Ex: 500" value="">
+        </div>
+        <div class="w3-quarter w3-section">
+            <label class="w3-text-dark-gray w3-small w3-bold">Prix d'un sac d'aliment (FCFA)</label>
+            <input id="costSacAliment" class="w3-input w3-border w3-round" type="number" placeholder="Ex: 18000" value="">
+        </div>
+        <div class="w3-quarter w3-section">
+            <label class="w3-text-dark-gray w3-small w3-bold">Sacs consommés (en sacs de 50 kg)</label>
+            <input id="nbSacsConsommes" class="w3-input w3-border w3-round" type="number" step="0.5" placeholder="Ex: 40" value="">
+        </div>
+        <div class="w3-quarter w3-section">
+            <label class="w3-text-dark-gray w3-small w3-bold">Frais Santé & Traitements (FCFA)</label>
+            <input id="costSante" class="w3-input w3-border w3-round" type="number" placeholder="Ex: 150000" value="">
+        </div>
+    </div>
+
+    <div class="w3-row-padding" style="margin: 0 -8px;">
+        <div class="w3-half w3-section">
+            <label class="w3-text-dark-gray w3-small w3-bold">Poids moyen final estimé (kg / poulet)</label>
+            <input id="poidsFinalPkt" class="w3-input w3-border w3-round" type="number" step="0.01" placeholder="Ex: 2.2" value="">
+        </div>
+        <div class="w3-half w3-section">
+            <label class="w3-text-dark-gray w3-small w3-bold">Prix de vente estimé sur le marché (FCFA / poulet)</label>
+            <input id="prixVenteMarche" class="w3-input w3-border w3-round" type="number" placeholder="Ex: 3500" value="">
+        </div>
+    </div>
+
+    <button type="button" class="w3-button w3-dark-gray w3-round w3-small w3-bold w3-margin-bottom" onclick="calculerRentabiliteEtIC()">
+        <i class="fa-solid fa-chart-line w3-margin-right"></i> Calculer l'IC et la Marge
+    </button>
+
+    <!-- RÉSULTATS DYNAMIQUES -->
+    <div class="w3-row-padding w3-margin-top" style="margin: 0 -8px;">
+        <!-- INDICE DE CONSOMMATION -->
+        <div class="w3-third w3-margin-bottom">
+            <div class="w3-light-grey w3-padding w3-round w3-border">
+                <span class="w3-text-gray w3-small w3-bold">Indice de Consommation (IC)</span>
+                <h3 id="icResult" class="w3-bold w3-margin-none" style="color: #0284c7;">--</h3>
+                <span id="icBadge" class="w3-badge w3-small w3-grey">En attente</span>
+            </div>
+        </div>
+
+        <!-- COÛT DE REVIENT PAR POULET -->
+        <div class="w3-third w3-margin-bottom">
+            <div class="w3-light-grey w3-padding w3-round w3-border">
+                <span class="w3-text-gray w3-small w3-bold">Coût de revient / poulet</span>
+                <h3 id="costRevientResult" class="w3-bold w3-margin-none" style="color: #e11d48;">-- FCFA</h3>
+                <span id="detailsAlimentation" class="w3-tiny w3-text-gray">Tot. Aliment: 0 kg</span>
+            </div>
+        </div>
+
+        <!-- MARGE NÈTTE ESTIMÉE PAR POULET -->
+        <div class="w3-third w3-margin-bottom">
+            <div class="w3-light-grey w3-padding w3-round w3-border">
+                <span class="w3-text-gray w3-small w3-bold">Marge estimée / poulet</span>
+                <h3 id="margeResult" class="w3-bold w3-margin-none" style="color: #16a34a;">-- FCFA</h3>
+                <span id="margeTotalLot" class="w3-tiny w3-text-gray">Marge Totale Lot: --</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+         <footer>
+        <p class="w3-center">&copy; 2026 - Système de Suivi d'Élevage de Poulet de Chair</p>
+        <p class="w3-center">Version 3.0 | mel DNH</p>
+    </footer>
+
+    </div>
+
+      
+
+</body>
+</html>
