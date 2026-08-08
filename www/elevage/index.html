@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <title>Accès - Gestion d'Élevage</title>
+</head>
+<body>
+
+    <div id="login" class="w3-container w3-display-container" style="height:100vh;">
+
+      <div class="w3-display-middle login-card w3-padding-32" style="width:100%; max-width:420px; padding: 40px;">
+    
+        <!-- BOUTONS COMMUTATEURS -->
+        <div class="w3-row w3-margin-bottom w3-center" style="border-bottom: 2px solid #e2e8f0;">
+            <button id="btnTabLogin" class="w3-button w3-half w3-border-blue w3-border-bottom w3-bold" onclick="basculerMode('login')">Connexion</button>
+            <button id="btnTabRegister" class="w3-button w3-half w3-text-gray" onclick="basculerMode('register')">S'inscrire</button>
+        </div>
+
+        <!-- TITRE DYNAMIQUE -->
+        <div class="w3-center w3-margin-bottom">
+            <h2 id="formTitle" style="font-weight: 700; color: #0f172a; margin-bottom: 8px;">Connexion</h2>
+            <p id="formSubTitle" class="w3-text-gray" style="font-size: 14px;">Entrez vos identifiants pour continuer</p>
+        </div>
+    
+        <!-- FORMULAIRE SANS ACTION DIRECTE (GÉRÉ PAR JS) -->
+        <form id="authForm" onsubmit="traiterAuthentification(event)">
+            
+            <!-- Champ Nom (Affiché seulement en mode inscription) -->
+            <div id="groupName" class="w3-row w3-section" style="align-items: center; display: none;">
+                <div class="w3-col" style="width: 45px; text-align: center;">
+                    <i class="fa fa-user w3-large" style="color: #64748b;"></i>
+                </div>
+                <div class="w3-rest">
+                    <input class="w3-input w3-border custom-input w3-padding" id="Name" type="text" placeholder="Nom complet"> 
+                </div>
+            </div>
+
+            <!-- Champ Téléphone -->
+            <div class="w3-row w3-section" style="align-items: center; display: flex;">
+                <div class="w3-col" style="width: 45px; text-align: center;">
+                    <i class="fa fa-phone w3-large" style="color: #64748b;"></i>
+                </div>
+                <div class="w3-rest">
+                    <input class="w3-input w3-border custom-input w3-padding" id="Phone" type="tel" placeholder="Numéro de téléphone" required>
+                </div>
+            </div>
+
+            <!-- Champ Mot de Passe -->
+            <div class="w3-row w3-section" style="align-items: center; display: flex;">
+                <div class="w3-col" style="width: 45px; text-align: center;">
+                    <i class="fa fa-lock w3-large" style="color: #64748b;"></i>
+                </div>
+                <div class="w3-rest">
+                    <input class="w3-input w3-border custom-input w3-padding" id="Password" type="password" placeholder="Mot de passe" required>
+                </div>
+            </div>
+            
+            <!-- Message d'erreur ou de succès -->
+            <div class="w3-center w3-margin-top">
+                <p id="messageErreur" class="w3-small" style="margin: 0; min-height: 20px;"></p>
+            </div>
+
+            <!-- Bouton de validation -->
+            <div class="w3-center w3-margin-top">
+                <button type="submit" id="btnSubmit" class="w3-button btn-custom-login w3-block w3-padding-large">SE CONNECTER</button>
+            </div>
+            
+        </form>
+
+      </div>
+
+    </div>
+
+    <script src="script.js" defer></script>
+</body>
+</html
