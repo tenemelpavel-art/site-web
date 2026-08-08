@@ -392,29 +392,31 @@ server.on("/api/poids", HTTP_GET, [SEUIL_PRESENCE](AsyncWebServerRequest *reques
   });
 
   server.on("/api/bande", HTTP_POST, [](AsyncWebServerRequest *request){}, NULL, 
-  [](AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total) {
-      StaticJsonDocument<256> doc;
-      DeserializationError error = deserializeJson(doc, data, len);
+[](AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total) {
+    StaticJsonDocument<384> doc; // Taille augmentée pour accueillir les nouveaux champs
+    DeserializationError error = deserializeJson(doc, data, len);
 
-      if (!error) {
-          int count = doc["count"] | 0;
-          totalBandes++;
-          totalSujets += count;
+    if (!error) {
+        int count = doc["count"] | 0;
+        String souche = doc["strain"] | "cobb500"; // Récupération de la souche (Cobb 500 / Hubbard)
+        
+        totalBandes++;
+        totalSujets += count;
 
-          doc["totalBandes"] = totalBandes;
-          doc["totalSujets"] = totalSujets;
+        doc["totalBandes"] = totalBandes;
+        doc["totalSujets"] = totalSujets;
 
-          String response;
-          serializeJson(doc, response);
-          request->send(200, "application/json", response);
-      } else {
-          request->send(400, "application/json", "{\"status\":\"error\",\"message\":\"JSON invalide\"}");
-      }
-  });
+        String response;
+        serializeJson(doc, response);
+        request->send(200, "application/json", response);
+    } else {
+        request->send(400, "application/json", "{\"status\":\"error\",\"message\":\"JSON invalide\"}");
+    }
+});
 
   server.begin();
 }
 
 void loop() {
-  // Rien ici
+
 }

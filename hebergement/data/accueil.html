@@ -156,6 +156,20 @@
                         </div>
                     </div>
 
+                                        <div class="w3-row-padding" style="margin:0 -16px;">
+                        <div class="w3-half w3-section">
+                            <label class="w3-text-dark-gray w3-small w3-bold">Souche de la bande</label>
+                            <select id="strainInput" class="w3-select w3-border w3-round">
+                                <option value="cobb500" selected>Cobb 500</option>
+                                <option value="hubbard">Hubbard</option>
+                            </select>
+                        </div>
+                        <div class="w3-half w3-section">
+                            <label class="w3-text-dark-gray w3-small w3-bold">Âge actuel (en jours)</label>
+                            <input id="ageInput" class="w3-input w3-border w3-round" type="number" placeholder="Ex: 14" value="1">
+                        </div>
+                    </div>
+
                     <div class="w3-section w3-margin-top w3-flex" style="display: flex; gap: 10px; align-items: center;">
                         <button id="saveBtn" type="button" class="w3-button btn-primary w3-block" onclick="saveBand()">
                             Enregistrer la Bande
@@ -186,6 +200,8 @@
                             <th>Date d'arrivée</th>
                             <th>Nombre de sujets</th>
                             <th>Poids moyen</th>
+                            <th>souche de selection</th>
+                            <th>Âge actuel</th>
                         </tr>
                     </thead>
                     <tbody>

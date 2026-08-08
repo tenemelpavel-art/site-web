@@ -1,0 +1,16 @@
+{
+	"folders": [
+		{
+			"path": "../../.."
+		},
+		{
+			"name": "hebergement",
+			"path": ".."
+		},
+		{
+			"name": "DHT11",
+			"path": "../../DHT11"
+		}
+	],
+	"settings": {}
+}
