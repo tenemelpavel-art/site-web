@@ -25,11 +25,7 @@ let croissanceChart = null;
 let repartitionPieChart = null;
 let peseeIndex = 1;
 
-// Tables de référence du poids théorique moyen (en grammes) selon l'âge (en jours)
-const STANDARDS_CROISSANCE = {
-    cobb500: { 0: 42, 1: 53, 7: 185, 14: 450, 21: 920, 28: 1530, 35: 2250, 42: 3000 },
-    hubbard: { 0: 42, 1: 50, 7: 170, 14: 420, 21: 880, 28: 1470, 35: 2150, 42: 2900 }
-};
+
 
 function getPoidsStandard(souche, jour) {
     const table = STANDARDS_CROISSANCE[souche] || STANDARDS_CROISSANCE['cobb500'];
@@ -245,44 +241,7 @@ function fetchStats() {
         .catch(err => console.error("Erreur récupération stats:", err));
 }
 
-function initChart() {
-    const ctx = document.getElementById('croissanceChart');
-    if (!ctx) return;
 
-    croissanceChart = new Chart(ctx.getContext('2d'), {
-        type: 'line',
-        data: {
-            labels: ['Départ'],
-            datasets: [{
-                label: 'Évolution du Poids Mesuré (g)',
-                data: [0],
-                borderColor: '#0284c7',
-                backgroundColor: 'rgba(2, 132, 199, 0.1)',
-                borderWidth: 3,
-                fill: true,
-                tension: 0.2,
-                pointRadius: 6,
-                pointBackgroundColor: '#0284c7'
-            }, {
-                label: 'Seuil Cible (50g)',
-                data: [50],
-                borderColor: '#94a3b8',
-                borderDash: [5, 5],
-                borderWidth: 2,
-                fill: false,
-                pointRadius: 0
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                x: { title: { display: true, text: 'Relevés de Pesée' } },
-                y: { title: { display: true, text: 'Poids (Grammes)' }, beginAtZero: true }
-            }
-        }
-    });
-}
 
 function initPieChart() {
     const ctx = document.getElementById('repartitionPieChart');
@@ -307,13 +266,17 @@ function initPieChart() {
 }
 
 function mettreAJourDiagrammePie() {
+  // Si le graphique n'est pas encore initialisé, on l'initialise
+    if (!repartitionPieChart) {
+        initPieChart();
+    }
+
     const meDepart = parseFloat(document.getElementById('inputDepart').value) || 0;
     const nbMorts = parseFloat(document.getElementById('inputMorts').value) || 0;
     const poidsMoyen = parseFloat(document.getElementById('inputPoids').value) || 0;
 
     const sujetsVivants = Math.max(0, meDepart - nbMorts);
 
-    // 1. Mise à jour visuelle du graphique Chart.js
     if (repartitionPieChart) {
         repartitionPieChart.data.datasets[0].data = [sujetsVivants, nbMorts, poidsMoyen];
         repartitionPieChart.update();
@@ -405,52 +368,45 @@ function calculerRentabiliteEtIC() {
     }
 }
 
-function fetchDHTData() {
-    fetch(WAMP_SERVER_URL + '/api/get_dht.php')
-        .then(response => response.json())
-        .then(data => {
-            if (document.getElementById('temp-val') && data.temperature !== undefined) {
-                document.getElementById('temp-val').textContent = data.temperature.toFixed(1) + ' °C';
-            }
-            if (document.getElementById('hum-val') && data.humidity !== undefined) {
-                document.getElementById('hum-val').textContent = data.humidity.toFixed(1) + ' %';
-            }
-        })
-        .catch(error => console.error("Erreur de lecture DHT:", error));
-}
-// Initialisation globale
+// À ajouter à la fin de script.js
 document.addEventListener('DOMContentLoaded', () => {
-    initChart();
     initPieChart();
-    calculerRentabiliteEtIC();
-
-    if (document.getElementById('bande')) fetchStats();
-    if (document.getElementById('temp-val')) {
-        fetchDHTData();
-        setInterval(fetchDHTData, 3000);
-    }
 });
 
-function enregistrerPeseeGraphe(poidsMesure, poidsCible = 50, ageJour = 1, codeBande = '') {
-    const payload = {
-        code_bande: codeBande,
-        poids_mesure: parseFloat(poidsMesure),
-        poids_cible: parseFloat(poidsCible),
-        age_jour: parseInt(ageJour, 10)
-    };
+// Fonction pour charger le formulaire externe dynamiquement
+function chargerFormulaireExterne() {
+    const conteneur = document.getElementById('ajouter-bande');
+    if (!conteneur) return;
 
-    fetch(WAMP_SERVER_URL + '/api/save_graphe.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (data.status === 'success') {
-            console.log('Mesure enregistrée dans la table graphe !');
+    // Affiche un indicateur de chargement si le contenu n'est pas encore téléchargé
+    if (conteneur.innerHTML.trim() === '') {
+        conteneur.innerHTML = '<div class="w3-padding w3-text-gray"><i class="fa-solid fa-spinner fa-spin"></i> Chargement du formulaire...</div>';
+        conteneur.style.display = 'block';
+
+        fetch('formulaire_bande.html')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Erreur HTTP " + response.status);
+                }
+                return response.text();
+            })
+            .then(htmlContent => {
+                conteneur.innerHTML = htmlContent;
+                // Déplacement doux de l'écran vers le formulaire
+                conteneur.scrollIntoView({ behavior: 'smooth' });
+            })
+            .catch(error => {
+                console.error("Erreur de chargement du formulaire :", error);
+                conteneur.innerHTML = '<div class="w3-panel w3-red w3-round w3-padding">Impossible de charger le formulaire externe. Veuillez vérifier que le fichier formulaire_bande.html existe.</div>';
+            });
+    } else {
+        // Si le formulaire est déjà chargé, on bascule son affichage (Afficher / Masquer)
+        if (conteneur.style.display === 'none') {
+            conteneur.style.display = 'block';
+            conteneur.scrollIntoView({ behavior: 'smooth' });
         } else {
-            console.error('Erreur graphe :', data.message);
+            conteneur.style.display = 'none';
         }
-    })
-    .catch(err => console.error('Erreur envoi graphe :', err));
+    }
 }
+
